@@ -1,0 +1,44 @@
+{% extends "social/base.html" %}
+{% block title %}{{ profile_user.username }} — Loopline{% endblock %}
+
+{% block content %}
+<div class="profile-header">
+    {% if profile_user.profile.avatar %}
+        <img src="{{ profile_user.profile.avatar.url }}" alt="{{ profile_user.username }}" class="avatar-large">
+    {% else %}
+        <div class="avatar-large placeholder">{{ profile_user.username|slice:":1"|upper }}</div>
+    {% endif %}
+
+    <div class="profile-info">
+        <h1 class="profile-username">{{ profile_user.username }}</h1>
+        {% if profile_user.profile.bio %}
+            <p class="profile-bio">{{ profile_user.profile.bio }}</p>
+        {% endif %}
+
+        <div class="profile-stats">
+            <span><strong>{{ profile_user.profile.post_count }}</strong> posts</span>
+            <span><strong>{{ profile_user.profile.follower_count }}</strong> followers</span>
+            <span><strong>{{ profile_user.profile.following_count }}</strong> following</span>
+        </div>
+
+        {% if user.is_authenticated and user != profile_user %}
+            <button class="follow-btn btn {% if is_following %}btn-outline{% else %}btn-primary{% endif %}"
+                    data-username="{{ profile_user.username }}"
+                    data-following="{% if is_following %}true{% else %}false{% endif %}">
+                {% if is_following %}Following{% else %}Follow{% endif %}
+            </button>
+        {% endif %}
+    </div>
+</div>
+
+<h2 class="section-title">Posts</h2>
+{% if posts %}
+    <div class="post-list">
+        {% for post in posts %}
+            {% include "social/_post_card.html" %}
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="empty-state">No posts yet.</p>
+{% endif %}
+{% endblock %}

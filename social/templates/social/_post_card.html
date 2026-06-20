@@ -1,0 +1,31 @@
+<article class="post-card" id="post-{{ post.id }}">
+    <div class="post-header">
+        <a href="{% url 'profile_view' post.author.username %}" class="post-author">{{ post.author.username }}</a>
+        <span class="post-time">{{ post.created_at|timesince }} ago</span>
+    </div>
+
+    <a href="{% url 'post_detail' post.pk %}" class="post-body-link">
+        <p class="post-content">{{ post.content }}</p>
+        {% if post.image %}
+            <img src="{{ post.image.url }}" alt="Post image" class="post-image">
+        {% endif %}
+    </a>
+
+    <div class="post-actions">
+        <button class="like-btn {% if post.liked_by_user %}liked{% endif %}"
+                data-post-id="{{ post.id }}"
+                data-liked="{% if post.liked_by_user %}true{% else %}false{% endif %}">
+            <span class="like-icon">&hearts;</span>
+            <span class="like-count">{{ post.like_count }}</span>
+        </button>
+        <a href="{% url 'post_detail' post.pk %}" class="comment-link">
+            {{ post.comment_count }} comment{{ post.comment_count|pluralize }}
+        </a>
+        {% if post.author == user %}
+        <form action="{% url 'post_delete' post.pk %}" method="post" class="inline-form post-delete-form">
+            {% csrf_token %}
+            <button type="submit" class="link-button danger">Delete</button>
+        </form>
+        {% endif %}
+    </div>
+</article>

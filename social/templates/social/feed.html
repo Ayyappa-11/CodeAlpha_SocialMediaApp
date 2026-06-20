@@ -1,0 +1,30 @@
+{% extends "social/base.html" %}
+{% block title %}Feed — Loopline{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Your Feed</h1>
+
+<form action="{% url 'post_create' %}" method="post" enctype="multipart/form-data" class="post-form">
+    {% csrf_token %}
+    <textarea name="content" placeholder="What's on your mind?" maxlength="2000" rows="3"></textarea>
+    <div class="post-form-actions">
+        <label class="file-label">
+            <input type="file" name="image" accept="image/*">
+            Add image
+        </label>
+        <button type="submit" class="btn btn-primary">Post</button>
+    </div>
+</form>
+
+{% if posts %}
+    <div class="post-list">
+        {% for post in posts %}
+            {% include "social/_post_card.html" %}
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="empty-state">
+        Your feed is empty. <a href="{% url 'feed' %}">Follow some people</a> or write your first post above.
+    </p>
+{% endif %}
+{% endblock %}

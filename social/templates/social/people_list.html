@@ -1,0 +1,35 @@
+{% extends "social/base.html" %}
+{% block title %}Discover People — Loopline{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Discover People</h1>
+
+{% if people %}
+<div class="people-list">
+    {% for person in people %}
+    <div class="person-row">
+        {% if person.profile.avatar %}
+            <img src="{{ person.profile.avatar.url }}" alt="{{ person.username }}" class="avatar-small">
+        {% else %}
+            <div class="avatar-small placeholder">{{ person.username|slice:":1"|upper }}</div>
+        {% endif %}
+
+        <div class="person-info">
+            <a href="{% url 'profile_view' person.username %}" class="person-username">{{ person.username }}</a>
+            {% if person.profile.bio %}
+                <p class="person-bio">{{ person.profile.bio }}</p>
+            {% endif %}
+        </div>
+
+        <button class="follow-btn btn {% if person.is_followed %}btn-outline{% else %}btn-primary{% endif %}"
+                data-username="{{ person.username }}"
+                data-following="{% if person.is_followed %}true{% else %}false{% endif %}">
+            {% if person.is_followed %}Following{% else %}Follow{% endif %}
+        </button>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="empty-state">No other users yet.</p>
+{% endif %}
+{% endblock %}

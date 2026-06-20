@@ -1,0 +1,40 @@
+{% extends "social/base.html" %}
+{% block title %}Post by {{ post.author.username }} — Loopline{% endblock %}
+
+{% block content %}
+<div class="post-detail">
+    {% include "social/_post_card.html" %}
+</div>
+
+<h2 class="section-title">Comments</h2>
+
+{% if user.is_authenticated %}
+<form action="{% url 'comment_create' post.pk %}" method="post" class="comment-form">
+    {% csrf_token %}
+    <input type="text" name="content" placeholder="Write a comment..." maxlength="500" required>
+    <button type="submit" class="btn btn-small btn-primary">Comment</button>
+</form>
+{% else %}
+<p class="empty-state"><a href="{% url 'login' %}">Login</a> to comment.</p>
+{% endif %}
+
+{% if comments %}
+<div class="comment-list">
+    {% for comment in comments %}
+    <div class="comment">
+        <a href="{% url 'profile_view' comment.author.username %}" class="comment-author">{{ comment.author.username }}</a>
+        <span class="comment-content">{{ comment.content }}</span>
+        <span class="comment-time">{{ comment.created_at|timesince }} ago</span>
+        {% if comment.author == user %}
+        <form action="{% url 'comment_delete' comment.pk %}" method="post" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="link-button danger small">Delete</button>
+        </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="empty-state">No comments yet. Be the first.</p>
+{% endif %}
+{% endblock %}
